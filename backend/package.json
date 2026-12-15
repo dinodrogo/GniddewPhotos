@@ -1,0 +1,37 @@
+{
+  "name": "gniddew-photos-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "node --env-file-if-exists=.env node_modules/aws-cdk/bin/cdk synth",
+    "deploy": "node --env-file-if-exists=.env node_modules/aws-cdk/bin/cdk deploy",
+    "diff": "node --env-file-if-exists=.env node_modules/aws-cdk/bin/cdk diff",
+    "destroy": "node --env-file-if-exists=.env node_modules/aws-cdk/bin/cdk destroy",
+    "google-auth": "tsx scripts/google-auth.ts",
+    "bootstrap": "node --env-file-if-exists=.env node_modules/aws-cdk/bin/cdk bootstrap"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/client-ssm": "^3.1190.0",
+    "@aws-sdk/s3-presigned-post": "^3.1190.0",
+    "@aws-sdk/s3-request-presigner": "^3.1190.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1150.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "dotenv": "^18.0.10",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
