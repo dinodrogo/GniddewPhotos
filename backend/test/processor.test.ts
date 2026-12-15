@@ -28,6 +28,7 @@ interface StoredObject {
 
 class FakeStore implements ObjectStore {
   readonly objects = new Map<string, StoredObject>();
+  readonly deleted = new Map<string, StoredObject>();
   readonly ranges: [string, number, number][] = [];
 
   put(key: string, data: Uint8Array, metadata: Record<string, string> = {}, tags: Record<string, string> = {}): void {
@@ -58,8 +59,18 @@ class FakeStore implements ObjectStore {
     this.get(key).tags['status'] = status;
   }
 
+  async delete(key: string): Promise<void> {
+    const obj = this.objects.get(key);
+    if (obj) this.deleted.set(key, obj);
+    this.objects.delete(key);
+  }
+
   status(key: string): string | undefined {
-    return this.objects.get(key)?.tags['status'];
+    return (this.objects.get(key) ?? this.deleted.get(key))?.tags['status'];
+  }
+
+  exists(key: string): boolean {
+    return this.objects.has(key);
   }
 }
 
@@ -570,7 +581,7 @@ describe('processMessages', () => {
   const failures = (res: { batchItemFailures: { itemIdentifier: string }[] }) =>
     res.batchItemFailures.map((f) => f.itemIdentifier).sort();
 
-  it('uploads objects, creates media items and tags them done', async () => {
+  it('uploads objects, creates media items, then tags and deletes them', async () => {
     const { store, google, deps } = harness();
     store.put('uploads/2026-12-15/a.jpg', JPEG, { 'original-name': encodeURIComponent('Prvi ples č.jpg'), 'guest-name': encodeURIComponent('Ana & Marko') });
     store.put('uploads/2026-12-15/b.mp4', MP4);
@@ -583,6 +594,8 @@ describe('processMessages', () => {
     expect(failures(res)).toEqual([]);
     expect(store.status('uploads/2026-12-15/a.jpg')).toBe('done');
     expect(store.status('uploads/2026-12-15/b.mp4')).toBe('done');
+    expect(store.exists('uploads/2026-12-15/a.jpg')).toBe(false);
+    expect(store.exists('uploads/2026-12-15/b.mp4')).toBe(false);
     expect(google.batchBodies).toHaveLength(1);
     const items = google.batchBodies[0].newMediaItems;
     expect(items.map((i) => [i.simpleMediaItem.fileName, i.description])).toEqual(
@@ -620,6 +633,7 @@ describe('processMessages', () => {
     expect(store.status('uploads/d/ok.jpg')).toBe('done');
     expect(store.status('uploads/d/other.jpg')).toBe('done');
     expect(store.status('uploads/d/bad.jpg')).toBeUndefined();
+    expect(store.exists('uploads/d/bad.jpg')).toBe(true);
     expect(google.calls.filter((c) => c.command === 'start')).toHaveLength(3);
   });
 
@@ -633,6 +647,21 @@ describe('processMessages', () => {
 
     expect(failures(res)).toEqual(['m1']);
     expect(store.status('uploads/d/ok.jpg')).toBe('done');
+  });
+
+  it('still succeeds when deleting a processed object fails', async () => {
+    const { store, google, deps } = harness();
+    store.put('uploads/d/a.jpg', JPEG);
+    store.delete = async () => {
+      throw new Error('AccessDenied');
+    };
+
+    const res = await processMessages([message('m1', 'uploads/d/a.jpg')], deps);
+
+    expect(failures(res)).toEqual([]);
+    expect(store.status('uploads/d/a.jpg')).toBe('done');
+    expect(store.exists('uploads/d/a.jpg')).toBe(true);
+    expect(google.batchBodies).toHaveLength(1);
   });
 
   it('skips objects already done or rejected', async () => {
@@ -667,7 +696,9 @@ describe('processMessages', () => {
     expect(store.status('uploads/d/doc.jpg')).toBe('rejected');
     expect(store.status('uploads/d/empty.jpg')).toBe('rejected');
     expect(store.status('uploads/d/huge.jpg')).toBe('rejected');
+    expect(store.exists('uploads/d/doc.jpg')).toBe(true);
     expect(store.status('uploads/d/video.mp4')).toBe('done');
+    expect(store.exists('uploads/d/video.mp4')).toBe(false);
     expect(google.calls.filter((c) => c.command === 'start')).toHaveLength(1);
     expect(store.ranges.filter(([key]) => key === 'uploads/d/empty.jpg')).toEqual([]);
   });

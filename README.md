@@ -21,8 +21,9 @@ S3 bucket (uploads/...) --ObjectCreated--> SQS --> Processor Lambda --> Google P
 - File types are checked twice: in the browser (extension plus magic bytes) and in the
   processor, which reads the first bytes of every object before sending it to Google.
   Anything that is not a real photo or video is tagged `status=rejected` and deleted after 7 days.
-- Processed originals stay in S3 and move to Glacier Deep Archive after 30 days as a backup.
-- With 100 GB of uploads the AWS bill is typically a few dollars; Google One storage is
+- S3 is only a pass-through: each file is deleted as soon as it is in Google Photos. Files
+  that have not made it yet (for example while a transfer is being retried) stay until they do.
+- With 100 GB of uploads the AWS bill stays around zero to a few cents; Google One storage is
   the main cost if the album goes past the free 15 GB.
 
 ## Repository layout
@@ -106,8 +107,8 @@ removes it from the address bar.
 - Failed transfers to Google end up in the dead letter queue (`DeadLetterQueueUrl`
   output). After fixing the cause, use "Start DLQ redrive" in the SQS console to retry them.
 - Processor logs: CloudWatch log group of the `ProcessorFunction`.
-- Everything uploaded is also in the S3 bucket under `uploads/`, with the original file
-  name and guest name in the object metadata.
+- Files still waiting for Google Photos are in the S3 bucket under `uploads/`, with the
+  original file name and guest name in the object metadata.
 - `npm run destroy` removes the stack but keeps the bucket and its contents.
 
 ## Development

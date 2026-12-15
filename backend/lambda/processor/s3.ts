@@ -1,4 +1,5 @@
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   GetObjectTaggingCommand,
   HeadObjectCommand,
@@ -22,6 +23,7 @@ export interface ObjectStore {
   /** Returns bytes [start, endInclusive]. */
   getRange(key: string, start: number, endInclusive: number): Promise<Uint8Array>;
   setStatus(key: string, status: ObjectStatus): Promise<void>;
+  delete(key: string): Promise<void>;
 }
 
 export class ObjectNotFoundError extends Error {
@@ -86,6 +88,10 @@ export function createS3Store(client: S3Client, bucket: string): ObjectStore {
           }),
         ),
       );
+    },
+
+    async delete(key) {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
     },
   };
 }

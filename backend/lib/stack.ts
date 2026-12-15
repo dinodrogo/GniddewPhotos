@@ -10,7 +10,7 @@ import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { SqsEventSource } from 'aws-cdk-lib/aws-lambda-event-sources';
 import { NodejsFunction, OutputFormat, type NodejsFunctionProps } from 'aws-cdk-lib/aws-lambda-nodejs';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
-import { BlockPublicAccess, Bucket, BucketEncryption, EventType, HttpMethods, ObjectOwnership, StorageClass } from 'aws-cdk-lib/aws-s3';
+import { BlockPublicAccess, Bucket, BucketEncryption, EventType, HttpMethods, ObjectOwnership } from 'aws-cdk-lib/aws-s3';
 import { SqsDestination } from 'aws-cdk-lib/aws-s3-notifications';
 import { Topic } from 'aws-cdk-lib/aws-sns';
 import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions';
@@ -25,7 +25,6 @@ export interface GniddewPhotosStackProps extends StackProps {
   googleOAuthParam: string;
   maxImageBytes: number;
   maxVideoBytes: number;
-  archiveAfterDays: number;
 }
 
 const LAMBDA_DIR = path.join(import.meta.dirname, '..', 'lambda');
@@ -54,12 +53,7 @@ export class GniddewPhotosStack extends Stack {
       lifecycleRules: [
         { id: 'abort-incomplete-multipart', abortIncompleteMultipartUploadAfter: Duration.days(3) },
         { id: 'expire-rejected', tagFilters: { status: 'rejected' }, expiration: Duration.days(7) },
-        {
-          id: 'archive-processed',
-          prefix: UPLOAD_PREFIX,
-          tagFilters: { status: 'done' },
-          transitions: [{ storageClass: StorageClass.DEEP_ARCHIVE, transitionAfter: Duration.days(props.archiveAfterDays) }],
-        },
+        { id: 'expire-processed', prefix: UPLOAD_PREFIX, tagFilters: { status: 'done' }, expiration: Duration.days(1) },
       ],
     });
 
@@ -119,7 +113,7 @@ export class GniddewPhotosStack extends Stack {
     processorFunction.addToRolePolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
-        actions: ['s3:GetObject', 's3:GetObjectTagging', 's3:PutObjectTagging'],
+        actions: ['s3:GetObject', 's3:GetObjectTagging', 's3:PutObjectTagging', 's3:DeleteObject'],
         resources: [bucket.arnForObjects(`${UPLOAD_PREFIX}*`)],
       }),
     );

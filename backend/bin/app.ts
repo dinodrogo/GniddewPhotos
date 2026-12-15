@@ -38,5 +38,4 @@ new GniddewPhotosStack(app, process.env.STACK_NAME?.trim() || 'GniddewPhotos', {
   googleOAuthParam: process.env.GOOGLE_OAUTH_PARAM?.trim() || '/gniddew-photos/google-oauth',
   maxImageBytes: Math.round(optionalNumber('MAX_IMAGE_MB', 200) * MIB),
   maxVideoBytes: Math.round(optionalNumber('MAX_VIDEO_MB', 4096) * MIB),
-  archiveAfterDays: optionalNumber('ARCHIVE_AFTER_DAYS', 30),
 });

@@ -230,11 +230,13 @@ async function createMediaItems(
       }
 
       log.info('Added to Google Photos', { key: task.key, mediaItemId: result.mediaItemId, stage: 'batch_create' });
+      // The item already exists in Google Photos, so failures here are logged rather than retried.
+      // The done tag lets the bucket lifecycle rule remove the object if the delete fails.
       try {
         await deps.store.setStatus(task.key, 'done');
+        await deps.store.delete(task.key);
       } catch (err) {
-        // The item already exists in Google Photos; failing the message would upload it again.
-        log.error('Could not tag object as done', { key: task.key, stage: 'tag_done', ...errorFields(err) });
+        log.error('Could not remove the processed object', { key: task.key, stage: 'cleanup', ...errorFields(err) });
       }
     }
   }
