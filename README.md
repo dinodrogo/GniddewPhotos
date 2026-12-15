@@ -117,3 +117,7 @@ removes it from the address bar.
 cd backend && npm test && npm run build && npm run synth
 cd frontend && npm run dev
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
