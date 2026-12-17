@@ -1,4 +1,4 @@
-import { strings } from './strings';
+import { strings } from './i18n';
 
 function clean(value: string | undefined): string {
   return (value ?? '').trim();

@@ -5,7 +5,7 @@ import type { Api } from '../lib/api';
 import { MEDIA_TYPES, type SizeLimits } from '../lib/media';
 import { UploadQueue, summarize, type QueueSummary } from '../lib/queue';
 import { loadName, saveName } from '../lib/storage';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 import { FileList } from './FileList';
 import { FilePicker } from './FilePicker';
 import { NameField } from './NameField';

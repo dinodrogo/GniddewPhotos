@@ -7,7 +7,7 @@ import { Api } from './lib/api';
 import { HttpError } from './lib/errors';
 import type { SizeLimits } from './lib/media';
 import { loadCode, saveCode } from './lib/storage';
-import { strings } from './strings';
+import { strings } from './i18n';
 
 type Session =
   | { phase: 'entry'; code: string; error?: string }

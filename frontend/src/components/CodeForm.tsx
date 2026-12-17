@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 
 interface CodeFormProps {
   initialCode: string;

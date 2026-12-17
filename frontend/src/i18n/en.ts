@@ -1,6 +1,9 @@
-export const strings = {
+import { plural } from './plural';
+
+export const en = {
   defaultTitle: 'Our Wedding',
   defaultSubtitle: 'Thank you for celebrating with us',
+  metaDescription: 'Share your photos and videos from the wedding.',
 
   intro: 'Share the photos and videos you took today. They go straight into our album.',
 
@@ -27,16 +30,17 @@ export const strings = {
 
   summary: (done: number, total: number) => `${done} of ${total} uploaded`,
   summaryFailed: (count: number) =>
-    count === 1 ? '1 upload did not finish' : `${count} uploads did not finish`,
+    plural('en', count, { one: `${count} upload did not finish`, other: `${count} uploads did not finish` }),
   summaryRejected: (count: number) =>
-    count === 1 ? '1 file could not be added' : `${count} files could not be added`,
+    plural('en', count, { one: `${count} file could not be added`, other: `${count} files could not be added` }),
   retryAll: 'Retry all',
 
   thanksHeading: 'Thank you',
   thanksBody: (count: number) =>
-    count === 1
-      ? 'Your upload is safely with us. We cannot wait to see it.'
-      : `All ${count} of your photos and videos are safely with us. We cannot wait to see them.`,
+    plural('en', count, {
+      one: 'Your upload is safely with us. We cannot wait to see it.',
+      other: `All ${count} of your photos and videos are safely with us. We cannot wait to see them.`,
+    }),
   thanksAddMore: 'Add more',
 
   status: {
@@ -67,3 +71,5 @@ export const strings = {
     code: 'The event code is no longer valid.',
   },
 };
+
+export type Messages = typeof en;

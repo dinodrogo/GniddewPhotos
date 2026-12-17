@@ -2,7 +2,8 @@
 
 A small, cheap guest upload page for weddings and other events. Guests scan a QR code,
 pick photos and videos on their phone, and the files land in a Google Photos album the
-couple owns.
+couple owns. The page is available in English and Macedonian, and new languages are a
+single file (see [frontend/README.md](frontend/README.md)).
 
 ```
 Guest browser (Cloudflare Pages)
@@ -30,7 +31,7 @@ S3 bucket (uploads/...) --ObjectCreated--> SQS --> Processor Lambda --> Google P
 
 | Path        | What                                                         |
 | ----------- | ------------------------------------------------------------ |
-| `frontend/` | React upload page, deployed to Cloudflare Pages               |
+| `frontend/` | React upload page, deployed to Cloudflare Pages ([README](frontend/README.md)) |
 | `backend/`  | AWS CDK app, API Lambda, processor Lambda, Google auth script |
 | `docs/`     | API contract                                                 |
 
@@ -84,7 +85,7 @@ Then open Google Photos and share the album manually if you want others to see i
 
 ```sh
 cd frontend
-cp .env.example .env    # set VITE_API_URL to the ApiUrl output
+cp .env.example .env    # set VITE_API_URL to the ApiUrl output, VITE_LOCALE to en or mk
 npm install
 npm run build
 ```
@@ -96,6 +97,10 @@ or deploy from your machine with `npm run deploy` (uses Wrangler; on npm 12+ you
 `npm install-scripts approve esbuild workerd` first). Add your custom domain
 under the Pages project's Custom domains tab, and make sure that exact origin is in
 `ALLOWED_ORIGINS` in `backend/.env` (redeploy the backend after changing it).
+
+The frontend settings (`VITE_API_URL`, `VITE_EVENT_TITLE`, `VITE_EVENT_SUBTITLE`,
+`VITE_LOCALE`) are baked in at build time, so in Cloudflare they must be build variables.
+They are described in [frontend/README.md](frontend/README.md).
 
 ## 5. Print the QR code
 
@@ -117,6 +122,12 @@ removes it from the address bar.
 cd backend && npm test && npm run build && npm run synth
 cd frontend && npm run dev
 ```
+
+## Contributing a translation
+
+All guest-facing text lives in `frontend/src/i18n/`. Copy `en.ts`, translate it, and
+register it in `locales.ts`; the steps are in [frontend/README.md](frontend/README.md).
+Pull requests with new languages are welcome.
 
 ## License
 

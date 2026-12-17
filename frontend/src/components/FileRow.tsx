@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { formatBytes, percent } from '../lib/format';
 import type { UploadItem } from '../lib/queue';
 import type { RejectReason } from '../lib/validate';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 
 interface FileRowProps {
   item: UploadItem;

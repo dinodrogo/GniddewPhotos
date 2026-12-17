@@ -1,6 +1,6 @@
 import { percent } from '../lib/format';
 import type { QueueSummary } from '../lib/queue';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 
 interface UploadSummaryProps {
   summary: QueueSummary;

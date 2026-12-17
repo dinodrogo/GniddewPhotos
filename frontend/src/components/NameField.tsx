@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { MAX_GUEST_NAME } from '../lib/queue';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 
 interface NameFieldProps {
   value: string;

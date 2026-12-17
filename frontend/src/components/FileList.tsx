@@ -1,5 +1,5 @@
 import type { UploadItem } from '../lib/queue';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 import { FileRow } from './FileRow';
 
 interface FileListProps {

@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 
 interface FilePickerProps {
   hasFiles: boolean;
